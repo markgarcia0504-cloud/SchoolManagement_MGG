@@ -382,15 +382,30 @@
             submitBtn.textContent = 'Add Teacher';
         }
 
-        document.getElementById('clearBtn').addEventListener('click', clearForm);
+        function hasTeacherFormChanges() {
+            return Boolean(teacherId.value || [nameInput, emailInput, departmentInput, subjectInput].some(input => input.value));
+        }
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (!hasTeacherFormChanges()) return clearForm();
+            showConfirmModal('Discard teacher changes?', 'This will clear the information currently entered in the form.', clearForm);
+        });
         document.getElementById('refreshBtn').addEventListener('click', () => {
+            if (hasTeacherFormChanges()) {
+                showConfirmModal('Discard teacher changes?', 'Refreshing will clear the current form and reload the teacher list.', refreshTeachers);
+                return;
+            }
+            refreshTeachers();
+        });
+
+        function refreshTeachers() {
             clearTimeout(searchTimeout);
             searchInput.value = '';
             teacherIdSearch.value = '';
             currentPage = 1;
             clearForm();
             getTeachers();
-        });
+        }
         document.getElementById('findByIdBtn').addEventListener('click', findTeacherById);
         document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
         modalOkBtn.addEventListener('click', () => {

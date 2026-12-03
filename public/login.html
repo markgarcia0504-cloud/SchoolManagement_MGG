@@ -81,6 +81,12 @@
         form.addEventListener('submit', async event => {
             event.preventDefault();
             errorBox.hidden = true;
+            const confirmed = await window.confirmWithModal({
+                title: registering ? 'Create this account?' : 'Sign in?',
+                message: registering ? 'This will create your account in the school workspace.' : 'Continue signing in to your school workspace?',
+                confirmLabel: registering ? 'Create account' : 'Sign in'
+            });
+            if (!confirmed) return;
             const button = document.getElementById('submitAuth');
             button.disabled = true;
             try {

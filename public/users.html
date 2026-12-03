@@ -81,7 +81,14 @@
                 usersList.appendChild(row);
             }
         }
-        document.getElementById('refreshUsers').addEventListener('click', loadUsers);
+        document.getElementById('refreshUsers').addEventListener('click', async () => {
+            const confirmed = await window.confirmWithModal({
+                title: 'Refresh user list?',
+                message: 'The user table will reload with the latest registered accounts.',
+                confirmLabel: 'Refresh'
+            });
+            if (confirmed) loadUsers();
+        });
         document.querySelector('.sidebar-toggle').addEventListener('click', () => document.querySelector('.app-shell').classList.toggle('sidebar-collapsed'));
         loadUsers();
     </script>

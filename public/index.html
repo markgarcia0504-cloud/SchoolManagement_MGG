@@ -643,11 +643,25 @@
             submitBtn.textContent = 'Add Student';
         }
 
-        clearBtn.addEventListener('click', clearForm);
+        function hasStudentFormChanges() {
+            return Boolean(studentId.value || [nameInput, emailInput, courseInput, yearLevelInput].some(input => input.value));
+        }
+
+        clearBtn.addEventListener('click', () => {
+            if (!hasStudentFormChanges()) return clearForm();
+            showConfirmModal('Discard student changes?', 'This will clear the information currently entered in the form.', clearForm);
+        });
 
         // REFRESH - Reload Student Records
         refreshBtn.addEventListener('click', () => {
+            if (hasStudentFormChanges()) {
+                showConfirmModal('Discard student changes?', 'Refreshing will clear the current form and reload the student list.', refreshStudents);
+                return;
+            }
+            refreshStudents();
+        });
 
+        function refreshStudents() {
             clearTimeout(searchTimeout);
 
             searchInput.value = '';
@@ -657,7 +671,7 @@
             clearForm();
 
             getStudents();
-        });
+        }
 
         // INITIAL LOAD
         getStudents();

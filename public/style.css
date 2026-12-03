@@ -132,3 +132,14 @@ body { color: #263747; background: #f5f7f8; }
 .users-table tbody tr:hover { background: #f8fbfb; }
 .users-privacy { margin-top: 17px; color: #8a989f; font-size: 11px; }
 @media (max-width: 560px) { .users-panel { padding: 17px; }.users-panel-heading { align-items: flex-start; }.users-refresh { min-height: 34px; padding: 0 10px; font-size: 11px; }.users-table { min-width: 510px; } }
+.site-confirm-backdrop { display: none; position: fixed; inset: 0; z-index: 30; align-items: center; justify-content: center; padding: 20px; background: rgba(15,31,46,.48); backdrop-filter: blur(3px); }
+.site-confirm-backdrop.show { display: flex; }
+.site-confirm-card { width: min(100%, 390px); padding: 26px; border: 1px solid #e6ecef; border-radius: 16px; background: #fff; box-shadow: 0 24px 70px rgba(12,35,53,.22); animation: confirm-pop .16s ease-out; }
+.site-confirm-icon { display: grid; width: 36px; height: 36px; place-items: center; margin-bottom: 17px; border-radius: 11px; color: #286579; background: #e8f3f2; font-size: 17px; font-weight: 800; }
+.site-confirm-card h2 { color: #183752; font-size: 20px; }
+.site-confirm-card p { margin-top: 9px; color: #6b7b87; font-size: 13px; line-height: 1.6; }
+.site-confirm-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+.site-confirm-cancel { color: #526474; background: #edf1f3; }
+.site-confirm-accept { color: #fff; background: #285b68; }
+.site-confirm-accept:hover { background: #1d4855; }
+@keyframes confirm-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
