@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Main navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-title">Management</div>
+                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">‹</button>
+            </div>
+            <a class="sidebar-link" href="index.html" title="Student"><span class="nav-label">Student</span></a>
+            <a class="sidebar-link active" href="teacher.html" title="Teacher"><span class="nav-label">Teacher</span></a>
+        </aside>
+
+        <div class="container">
+            <header>
+                <h1>Teacher Management System</h1>
+                <p>Manage teacher records efficiently.</p>
+            </header>
+
+            <main class="dashboard-layout">
+                <div class="form-container">
+                    <h2 id="formTitle">Add Teacher</h2>
+                    <form id="teacherForm">
+                        <input type="hidden" id="teacherId">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" placeholder="Enter full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" placeholder="Enter email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <input type="text" id="department" placeholder="Enter department" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" placeholder="Enter subject" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" id="submitBtn">Add Teacher</button>
+                            <button type="button" id="clearBtn">Clear</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Teacher Records</h2>
+                        <div class="search-container">
+                            <input type="text" id="teacherIdSearch" placeholder="Find by teacher ID..." autocomplete="off">
+                            <button type="button" id="findByIdBtn">Find by ID</button>
+                            <input type="text" id="searchInput" placeholder="Search teacher..." autocomplete="off">
+                            <button type="button" id="refreshBtn">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Subject</th>
+                                    <th>Teacher ID</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherList">
+                                <tr><td colspan="6" class="empty-message">Loading teachers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-controls">
+                        <button type="button" id="previousPageBtn">Previous</button>
+                        <span id="pageInfo">Page 1 of 1</span>
+                        <button type="button" id="nextPageBtn">Next</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="teacherModal" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Close">&times;</button>
+            <h2 id="modalTitle">Teacher Details</h2>
+            <div id="modalBody"></div>
+            <div class="modal-actions">
+                <button type="button" id="modalCancelBtn" class="modal-cancel">Cancel</button>
+                <button type="button" id="modalOkBtn" class="modal-ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/teachers';
+        const appShell = document.querySelector('.app-shell');
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+
+        function setSidebarCollapsed(isCollapsed) {
+            appShell.classList.toggle('sidebar-collapsed', isCollapsed);
+            sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
+            sidebarToggle.setAttribute('aria-label', isCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+            sidebarToggle.title = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+            sidebarToggle.textContent = isCollapsed ? '›' : '‹';
+            localStorage.setItem('sidebarCollapsed', String(isCollapsed));
+        }
+
+        setSidebarCollapsed(localStorage.getItem('sidebarCollapsed') === 'true');
+        sidebarToggle.addEventListener('click', () => {
+            setSidebarCollapsed(!appShell.classList.contains('sidebar-collapsed'));
+        });
+        const teacherForm = document.getElementById('teacherForm');
+        const teacherId = document.getElementById('teacherId');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const departmentInput = document.getElementById('department');
+        const subjectInput = document.getElementById('subject');
+        const teacherList = document.getElementById('teacherList');
+        const searchInput = document.getElementById('searchInput');
+        const teacherIdSearch = document.getElementById('teacherIdSearch');
+        const previousPageBtn = document.getElementById('previousPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const pageInfo = document.getElementById('pageInfo');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const teacherModal = document.getElementById('teacherModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalOkBtn = document.getElementById('modalOkBtn');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const pageSize = 8;
+        let currentPage = 1;
+        let totalPages = 1;
+        let searchTimeout;
+        let modalConfirmAction = null;
+
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalBody.textContent = message;
+            modalCancelBtn.hidden = true;
+            modalOkBtn.textContent = 'OK';
+            modalConfirmAction = null;
+            openModal();
+        }
+
+        function showConfirmModal(title, message, action) {
+            modalTitle.textContent = title;
+            modalBody.textContent = message;
+            modalCancelBtn.hidden = false;
+            modalOkBtn.textContent = 'Confirm';
+            modalConfirmAction = action;
+            openModal();
+        }
+
+        function openModal() {
+            teacherModal.classList.add('show');
+            teacherModal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal() {
+            teacherModal.classList.remove('show');
+            teacherModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function displayTeachers(teachers) {
+            teacherList.replaceChildren();
+            if (!teachers.length) {
+                teacherList.innerHTML = '<tr><td colspan="6" class="empty-message">No teacher records found!</td></tr>';
+                return;
+            }
+
+            teachers.forEach(teacher => {
+                const row = document.createElement('tr');
+                [teacher.name, teacher.email, teacher.department, teacher.subject, teacher._id].forEach(value => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value || '';
+                    row.appendChild(cell);
+                });
+                const actionCell = document.createElement('td');
+                const viewButton = document.createElement('button');
+                viewButton.className = 'view-btn';
+                viewButton.textContent = 'View';
+                viewButton.addEventListener('click', () => viewTeacher(teacher._id));
+                const editButton = document.createElement('button');
+                editButton.className = 'edit-btn';
+                editButton.textContent = 'Edit';
+                editButton.addEventListener('click', () => editTeacher(teacher._id));
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'delete-btn';
+                deleteButton.textContent = 'Delete';
+                deleteButton.addEventListener('click', () => deleteTeacher(teacher._id));
+                actionCell.append(viewButton, editButton, deleteButton);
+                row.appendChild(actionCell);
+                teacherList.appendChild(row);
+            });
+        }
+
+        function updatePagination() {
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+            previousPageBtn.disabled = currentPage <= 1;
+            nextPageBtn.disabled = currentPage >= totalPages;
+        }
+
+        async function getTeachers() {
+            try {
+                const response = await fetch(`${API_URL}/getTeachers?page=${currentPage}&limit=${pageSize}`);
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Failed to retrieve teachers!');
+                totalPages = result.totalPages || 1;
+                currentPage = result.currentPage || currentPage;
+                displayTeachers(result.teachers);
+                updatePagination();
+            } catch (error) {
+                teacherList.innerHTML = '<tr><td colspan="6" class="empty-message">Error loading teacher records!</td></tr>';
+            }
+        }
+
+        teacherForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const isUpdate = Boolean(teacherId.value);
+            showConfirmModal(
+                isUpdate ? 'Confirm Update' : 'Confirm Add',
+                isUpdate ? 'Update this teacher\'s information?' : 'Add this teacher record?',
+                saveTeacher
+            );
+        });
+
+        async function saveTeacher() {
+            const id = teacherId.value;
+            const teacherData = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                department: departmentInput.value.trim(),
+                subject: subjectInput.value.trim()
+            };
+            try {
+                const response = await fetch(id ? `${API_URL}/updateTeacher/${id}` : `${API_URL}/addTeacher`, {
+                    method: id ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(teacherData)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || result.message);
+                clearForm();
+                currentPage = 1;
+                searchInput.value = '';
+                teacherIdSearch.value = '';
+                await getTeachers();
+                showModal(id ? 'Teacher Updated' : 'Teacher Added', result.message);
+            } catch (error) {
+                showModal('Unable to Save Teacher', error.message);
+            }
+        }
+
+        async function editTeacher(id) {
+            try {
+                const response = await fetch(`${API_URL}/getTeacher/${encodeURIComponent(id)}`);
+                const teacher = await response.json();
+                if (!response.ok) throw new Error(teacher.message || 'Unable to retrieve teacher.');
+                teacherId.value = teacher._id;
+                nameInput.value = teacher.name;
+                emailInput.value = teacher.email;
+                departmentInput.value = teacher.department;
+                subjectInput.value = teacher.subject;
+                formTitle.textContent = 'Update Teacher';
+                submitBtn.textContent = 'Update Teacher';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                showModal('Unable to Load Teacher', error.message);
+            }
+        }
+
+        async function viewTeacher(id) {
+            try {
+                const response = await fetch(`${API_URL}/getTeacher/${encodeURIComponent(id)}`);
+                const teacher = await response.json();
+                if (!response.ok) throw new Error(teacher.message || 'Unable to retrieve teacher.');
+
+                modalTitle.textContent = 'Selected Teacher Details';
+                modalBody.replaceChildren();
+                [
+                    ['Teacher ID', teacher._id],
+                    ['Name', teacher.name],
+                    ['Email', teacher.email],
+                    ['Department', teacher.department],
+                    ['Subject', teacher.subject]
+                ].forEach(([label, value]) => {
+                    const line = document.createElement('p');
+                    const heading = document.createElement('strong');
+                    heading.textContent = `${label}: `;
+                    line.append(heading, document.createTextNode(value || ''));
+                    modalBody.appendChild(line);
+                });
+                modalCancelBtn.hidden = true;
+                modalOkBtn.textContent = 'OK';
+                modalConfirmAction = null;
+                openModal();
+            } catch (error) {
+                showModal('Unable to Display Teacher', error.message);
+            }
+        }
+
+        async function deleteTeacher(id) {
+            showConfirmModal(
+                'Confirm Delete',
+                'Are you sure you want to delete this teacher? This action cannot be undone.',
+                () => confirmDeleteTeacher(id)
+            );
+        }
+
+        async function confirmDeleteTeacher(id) {
+            try {
+                const response = await fetch(`${API_URL}/deleteTeacher/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message);
+                if (teacherId.value === id) clearForm();
+                currentPage = 1;
+                await getTeachers();
+                showModal('Teacher Deleted', result.message);
+            } catch (error) {
+                showModal('Unable to Delete Teacher', error.message);
+            }
+        }
+
+        async function searchTeachers() {
+            const search = searchInput.value.trim();
+            if (!search) return getTeachers();
+            teacherIdSearch.value = '';
+            try {
+                const response = await fetch(`${API_URL}/searchTeacher?search=${encodeURIComponent(search)}`);
+                const result = await response.json();
+                if (response.status === 404) {
+                    displayTeachers([]);
+                    return;
+                }
+                if (!response.ok) throw new Error(result.message);
+                displayTeachers(result);
+                pageInfo.textContent = 'Search results';
+                previousPageBtn.disabled = true;
+                nextPageBtn.disabled = true;
+            } catch (error) {
+                showModal('Unable to Search Teachers', error.message);
+            }
+        }
+
+        async function findTeacherById() {
+            const id = teacherIdSearch.value.trim();
+            if (!id) return showModal('Teacher ID Required', 'Enter a teacher ID to display that teacher.');
+            searchInput.value = '';
+            try {
+                const response = await fetch(`${API_URL}/filterTeacherById?id=${encodeURIComponent(id)}`);
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message);
+                currentPage = 1;
+                totalPages = 1;
+                displayTeachers(result.teachers);
+                updatePagination();
+            } catch (error) {
+                displayTeachers([]);
+                showModal('Unable to Find Teacher', error.message);
+            }
+        }
+
+        function clearForm() {
+            teacherForm.reset();
+            teacherId.value = '';
+            formTitle.textContent = 'Add Teacher';
+            submitBtn.textContent = 'Add Teacher';
+        }
+
+        document.getElementById('clearBtn').addEventListener('click', clearForm);
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            clearTimeout(searchTimeout);
+            searchInput.value = '';
+            teacherIdSearch.value = '';
+            currentPage = 1;
+            clearForm();
+            getTeachers();
+        });
+        document.getElementById('findByIdBtn').addEventListener('click', findTeacherById);
+        document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+        modalOkBtn.addEventListener('click', () => {
+            const action = modalConfirmAction;
+            closeModal();
+            if (action) action();
+        });
+        modalCancelBtn.addEventListener('click', closeModal);
+        teacherModal.addEventListener('click', event => {
+            if (event.target === teacherModal) closeModal();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeModal();
+        });
+        teacherIdSearch.addEventListener('keydown', event => {
+            if (event.key === 'Enter') findTeacherById();
+        });
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentPage = 1;
+                searchTeachers();
+            }, 300);
+        });
+        previousPageBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                getTeachers();
+            }
+        });
+        nextPageBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                getTeachers();
+            }
+        });
+        getTeachers();
+    </script>
+</body>
+</html>
