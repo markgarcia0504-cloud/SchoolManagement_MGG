@@ -11,6 +11,8 @@
                 const { user } = await response.json();
                 const identity = document.getElementById('accountName');
                 if (identity) identity.textContent = user.name;
+                const avatar = document.getElementById('accountAvatar');
+                if (avatar) avatar.textContent = user.name.trim().charAt(0).toUpperCase() || 'U';
             }
         } catch {
             if (!isLoginPage) window.location.replace('login.html');

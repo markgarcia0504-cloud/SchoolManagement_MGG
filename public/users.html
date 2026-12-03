@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b4e">
+    <title>Users | School Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Main navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-title">School Desk</div>
+                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">‹</button>
+            </div>
+            <a class="sidebar-link" href="index.html"><span class="nav-label">Students</span></a>
+            <a class="sidebar-link" href="teacher.html"><span class="nav-label">Teachers</span></a>
+            <a class="sidebar-link active" href="users.html" aria-current="page"><span class="nav-label">Users</span></a>
+        </aside>
+        <div class="container">
+            <header class="dashboard-header">
+                <div class="header-copy">
+                    <p class="page-kicker">WORKSPACE</p>
+                    <h1>User accounts</h1>
+                    <p>Accounts registered for this school workspace.</p>
+                </div>
+                <div class="account-chip"><span class="account-avatar" id="accountAvatar">S</span><span id="accountName">Account</span><button type="button" id="logoutButton">Log out</button></div>
+            </header>
+            <main class="users-panel">
+                <div class="users-panel-heading">
+                    <div><h2>All users</h2><p id="userCount">Loading accounts…</p></div>
+                    <button type="button" class="users-refresh" id="refreshUsers">Refresh list</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="users-table">
+                        <thead><tr><th>Name</th><th>Email address</th><th>Joined</th></tr></thead>
+                        <tbody id="usersList"><tr><td colspan="3" class="empty-message">Loading accounts…</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="users-privacy">Account passwords are securely hashed and are never shown here.</p>
+            </main>
+        </div>
+    </div>
+    <script src="auth.js"></script>
+    <script>
+        const usersList = document.getElementById('usersList');
+        const userCount = document.getElementById('userCount');
+        async function loadUsers() {
+            usersList.innerHTML = '<tr><td colspan="3" class="empty-message">Loading accounts…</td></tr>';
+            try {
+                const response = await fetch('/api/auth/users');
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Unable to load accounts.');
+                userCount.textContent = `${result.users.length} ${result.users.length === 1 ? 'account' : 'accounts'}`;
+                usersList.replaceChildren();
+                if (!result.users.length) {
+                    usersList.innerHTML = '<tr><td colspan="3" class="empty-message">No accounts yet.</td></tr>';
+                    return;
+                }
+                result.users.forEach(user => {
+                    const row = document.createElement('tr');
+                    const name = document.createElement('td');
+                    const email = document.createElement('td');
+                    const joined = document.createElement('td');
+                    name.textContent = user.name;
+                    email.textContent = user.email;
+                    joined.textContent = new Date(user.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+                    row.append(name, email, joined);
+                    usersList.appendChild(row);
+                });
+            } catch (error) {
+                userCount.textContent = 'Could not load accounts';
+                usersList.innerHTML = '';
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 3;
+                cell.className = 'empty-message';
+                cell.textContent = error.message;
+                row.appendChild(cell);
+                usersList.appendChild(row);
+            }
+        }
+        document.getElementById('refreshUsers').addEventListener('click', loadUsers);
+        document.querySelector('.sidebar-toggle').addEventListener('click', () => document.querySelector('.app-shell').classList.toggle('sidebar-collapsed'));
+        loadUsers();
+    </script>
+</body>
+</html>

@@ -90,6 +90,14 @@ exports.login = async (req, res) => {
 };
 
 exports.me = (req, res) => res.json({ user: { name: req.user.name, email: req.user.email } });
+exports.listUsers = async (req, res) => {
+    try {
+        const users = await User.find({}, 'name email createdAt').sort({ createdAt: -1 }).lean();
+        res.json({ users });
+    } catch (error) {
+        res.status(500).json({ message: 'Unable to load user accounts.' });
+    }
+};
 exports.logout = (req, res) => {
     res.clearCookie(COOKIE_NAME, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
     res.json({ message: 'You are signed out.' });

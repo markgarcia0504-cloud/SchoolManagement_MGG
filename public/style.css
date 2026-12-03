@@ -109,3 +109,26 @@ td button { min-height: 32px; margin-right: 5px; padding: 0 10px; }.edit-btn { c
 .sidebar-link.active { background: #2e78a4; }
 @media (max-width: 800px) { .auth-layout { grid-template-columns: 1fr; }.auth-story { display: none; }.auth-panel { min-height: 100vh; padding: 30px 23px; }.mobile-brand { display: inline-flex; width: auto; height: auto; justify-content: flex-start; gap: 10px; margin-bottom: 48px; border: 0; color: #173d63; font-size: 22px; }.mobile-brand > span:last-child { font-size: 13px; font-weight: 700; }.auth-card { max-width: 440px; }.dashboard-header { align-items: flex-start; flex-wrap: wrap; }.account-chip { margin-top: 12px; } }
 @media (max-width: 560px) { .auth-panel { padding: 28px 20px; }.mobile-brand { margin-bottom: 40px; }.auth-heading h2 { font-size: 28px; }.dashboard-header .header-copy { width: 100%; }.account-chip { margin-top: 0; } }
+
+/* Cleaner account directory and calmer dashboard details */
+:root { --navy: #173858; --blue: #347a91; --blue-dark: #286579; --background: #f5f7f8; --line: #e5eaec; }
+body { color: #263747; background: #f5f7f8; }
+.sidebar { background: #183752; box-shadow: none; }
+.sidebar-link.active { border-color: rgba(164,215,207,.2); background: #2c6775; box-shadow: none; }
+.container { max-width: 1640px; }
+.form-container,.table-container,.users-panel { border-color: #e5eaec; border-radius: 12px; box-shadow: 0 8px 24px rgba(27,55,74,.045); }
+.account-chip { box-shadow: 0 2px 8px rgba(27,55,74,.04); }
+.account-chip button { color: #fff; background: #285b68; }
+.account-chip button:hover { background: #1d4855; }
+.page-kicker { margin: 0 0 6px !important; color: #56848b !important; font-size: 10px !important; font-weight: 800; letter-spacing: .14em; }
+.users-panel { padding: 26px; border: 1px solid var(--line); background: #fff; }
+.users-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.users-panel-heading h2 { font-size: 19px; }
+.users-panel-heading p { margin-top: 5px; color: #81909b; font-size: 12px; }
+.users-refresh { color: #fff; background: #285b68; }
+.users-table { min-width: 540px; }
+.users-table th { background: #f7f9f9; }
+.users-table td { color: #425463; }
+.users-table tbody tr:hover { background: #f8fbfb; }
+.users-privacy { margin-top: 17px; color: #8a989f; font-size: 11px; }
+@media (max-width: 560px) { .users-panel { padding: 17px; }.users-panel-heading { align-items: flex-start; }.users-refresh { min-height: 34px; padding: 0 10px; font-size: 11px; }.users-table { min-width: 510px; } }
