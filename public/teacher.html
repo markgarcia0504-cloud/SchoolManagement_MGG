@@ -18,9 +18,12 @@
         </aside>
 
         <div class="container">
-            <header>
+            <header class="dashboard-header">
+                <div class="header-copy">
                 <h1>Teacher Management System</h1>
                 <p>Manage teacher records efficiently.</p>
+                </div>
+                <div class="account-chip"><span class="account-avatar">S</span><span id="accountName">Account</span><button type="button" id="logoutButton">Sign out</button></div>
             </header>
 
             <main class="dashboard-layout">
@@ -100,6 +103,7 @@
         </div>
     </div>
 
+    <script src="auth.js"></script>
     <script>
         const API_URL = '/api/teachers';
         const appShell = document.querySelector('.app-shell');

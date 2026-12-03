@@ -5,6 +5,8 @@ const connectDB = require('./config/database');
 const StudentRoute = require('./routes/StudentRoute');
 const TeacherRoute = require('./routes/TeacherRoute');
 const errorHandler = require('./middleware/errorHandler');
+const authRoutes = require('./routes/AuthRoute');
+const { authenticate } = require('./controllers/authController');
 
 const app = express();
 
@@ -14,6 +16,11 @@ app.use(express.urlencoded({ extended: true }));
 
 //Serve HTML
 app.use(express.static('public'));
+
+// Authentication is public; student and teacher records require a signed-in user.
+app.use('/api/auth', authRoutes);
+app.use('/api/students', authenticate);
+app.use('/api/teachers', authenticate);
 
 //Student Routes
 app.use('/api/students', StudentRoute);
