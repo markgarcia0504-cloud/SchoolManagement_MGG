@@ -143,3 +143,8 @@ body { color: #263747; background: #f5f7f8; }
 .site-confirm-accept { color: #fff; background: #285b68; }
 .site-confirm-accept:hover { background: #1d4855; }
 @keyframes confirm-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+/* Center the login form across the full page without the brand panel. */
+.auth-layout { grid-template-columns: minmax(0, 1fr); }
+.auth-story, .mobile-brand { display: none; }
+.auth-panel { min-height: 100vh; padding: 40px 24px; }
+.auth-card { width: min(100%, 440px); }
