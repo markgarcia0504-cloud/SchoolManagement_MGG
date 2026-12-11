@@ -12,23 +12,21 @@
         <section class="auth-story">
             <a class="brand-mark" href="login.html" aria-label="School Management home">S<span>.</span></a>
             <div class="story-copy">
-                <span class="eyebrow">SCHOOL MANAGEMENT</span>
-                <h1>Make room for<br>great learning.</h1>
-                <p>One calm, clear space to keep your student and teacher records in order.</p>
+                <span class="eyebrow">SCHOOL MANAGEMENT SYSTEM</span>
+                <h1>School records,<br>made simpler.</h1>
             </div>
-            <div class="story-footer"><span class="status-dot"></span> Your school workspace, all in one place</div>
             <div class="story-orbit orbit-one"></div><div class="story-orbit orbit-two"></div>
         </section>
         <section class="auth-panel">
             <div class="auth-card">
-                <div class="mobile-brand">S<span>.</span> <span>School Management</span></div>
+                <div class="mobile-brand">S<span>.</span> <span>School Management System</span></div>
                 <div class="auth-heading">
-                    <span class="eyebrow" id="formEyebrow">YOUR WORKSPACE</span>
+                    <span class="eyebrow" id="formEyebrow">SCHOOL MANAGEMENT SYSTEM</span>
                     <h2 id="formHeading">Welcome back</h2>
-                    <p id="formSubheading">Sign in to continue to your dashboard.</p>
+                    <p id="formSubheading">Log in to continue.</p>
                 </div>
                 <div class="auth-tabs" role="tablist" aria-label="Account access">
-                    <button type="button" class="auth-tab active" id="loginTab" role="tab" aria-selected="true">Sign in</button>
+                    <button type="button" class="auth-tab active" id="loginTab" role="tab" aria-selected="true">Log In</button>
                     <button type="button" class="auth-tab" id="registerTab" role="tab" aria-selected="false">Create account</button>
                 </div>
                 <div class="auth-error" id="authError" role="alert" hidden></div>
@@ -38,17 +36,25 @@
                         <input id="name" name="name" type="text" autocomplete="name" placeholder="e.g. Alex Morgan" minlength="2" maxlength="80">
                     </div>
                     <div class="form-group">
+                        <label for="username">Username</label>
+                        <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter your username" minlength="3" maxlength="30" required>
+                    </div>
+                    <div class="form-group" id="emailGroup" hidden>
                         <label for="email">Email address</label>
-                        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@school.edu" required>
+                        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@school.edu">
                     </div>
                     <div class="form-group">
-                        <div class="label-row"><label for="password">Password</label><span id="passwordHint">At least 8 characters</span></div>
-                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="8" maxlength="128" required>
+                        <div class="label-row"><label for="password">Password</label></div>
+                        <div class="password-field">
+                            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="8" maxlength="128" required>
+                            <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false" title="Show password">
+                                <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
                     </div>
-                    <button class="auth-submit" id="submitAuth" type="submit"><span id="submitLabel">Sign in</span><span aria-hidden="true">→</span></button>
+                    <button class="auth-submit" id="submitAuth" type="submit"><span id="submitLabel">Log In</span><span aria-hidden="true">→</span></button>
                 </form>
                 <p class="auth-note" id="authNote">New here? <button type="button" id="switchMode">Create an account</button></p>
-                <p class="auth-legal">By continuing, you agree to keep your school records private and secure.</p>
             </div>
         </section>
     </main>
@@ -61,16 +67,18 @@
             registering = createAccount;
             document.getElementById('nameGroup').hidden = !createAccount;
             document.getElementById('name').required = createAccount;
+            document.getElementById('emailGroup').hidden = !createAccount;
+            document.getElementById('email').required = createAccount;
             document.getElementById('password').autocomplete = createAccount ? 'new-password' : 'current-password';
             document.getElementById('formHeading').textContent = createAccount ? 'Create your account' : 'Welcome back';
-            document.getElementById('formSubheading').textContent = createAccount ? 'Set up your secure school workspace.' : 'Sign in to continue to your dashboard.';
-            document.getElementById('submitLabel').textContent = createAccount ? 'Create account' : 'Sign in';
+            document.getElementById('formSubheading').textContent = createAccount ? 'Create your account.' : 'Log in to continue.';
+            document.getElementById('submitLabel').textContent = createAccount ? 'Create account' : 'Log In';
             document.getElementById('loginTab').classList.toggle('active', !createAccount);
             document.getElementById('registerTab').classList.toggle('active', createAccount);
             document.getElementById('loginTab').setAttribute('aria-selected', String(!createAccount));
             document.getElementById('registerTab').setAttribute('aria-selected', String(createAccount));
             document.getElementById('authNote').innerHTML = createAccount
-                ? 'Already have an account? <button type="button" id="switchMode">Sign in</button>'
+                ? 'Already have an account? <button type="button" id="switchMode">Log In</button>'
                 : 'New here? <button type="button" id="switchMode">Create an account</button>';
             document.getElementById('switchMode').addEventListener('click', () => setMode(!registering));
             errorBox.hidden = true;
@@ -78,21 +86,23 @@
         document.getElementById('loginTab').addEventListener('click', () => setMode(false));
         document.getElementById('registerTab').addEventListener('click', () => setMode(true));
         document.getElementById('switchMode').addEventListener('click', () => setMode(true));
+        document.getElementById('togglePassword').addEventListener('click', event => {
+            const password = document.getElementById('password');
+            const visible = password.type === 'password';
+            password.type = visible ? 'text' : 'password';
+            event.currentTarget.setAttribute('aria-pressed', String(visible));
+            event.currentTarget.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+            event.currentTarget.title = visible ? 'Hide password' : 'Show password';
+        });
         form.addEventListener('submit', async event => {
             event.preventDefault();
             errorBox.hidden = true;
-            const confirmed = await window.confirmWithModal({
-                title: registering ? 'Create this account?' : 'Sign in?',
-                message: registering ? 'This will create your account in the school workspace.' : 'Continue signing in to your school workspace?',
-                confirmLabel: registering ? 'Create account' : 'Sign in'
-            });
-            if (!confirmed) return;
             const button = document.getElementById('submitAuth');
             button.disabled = true;
             try {
                 const response = await fetch(`/api/auth/${registering ? 'register' : 'login'}`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: form.elements.namedItem('name').value, email: form.elements.namedItem('email').value, password: form.elements.namedItem('password').value })
+                    body: JSON.stringify({ name: form.elements.namedItem('name').value, username: form.elements.namedItem('username').value, email: form.elements.namedItem('email').value, password: form.elements.namedItem('password').value })
                 });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.message || 'Unable to continue. Please try again.');
